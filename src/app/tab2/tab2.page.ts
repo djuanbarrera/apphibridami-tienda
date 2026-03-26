@@ -1,45 +1,36 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonFab, IonFabButton, IonIcon, IonGrid, IonRow, IonCol, IonImg } from '@ionic/angular/standalone';
-import { PhotoService } from '../services/photo';
-import { addIcons } from 'ionicons';
-import { camera } from 'ionicons/icons';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { 
+  IonHeader, IonToolbar, IonTitle, IonContent, IonList, 
+  IonItem, IonLabel, IonThumbnail, IonButton, IonFooter, IonText 
+} from '@ionic/angular/standalone';
+import { CartService } from '../services/cart';
 
 @Component({
   selector: 'app-tab2',
   templateUrl: 'tab2.page.html',
   styleUrls: ['tab2.page.scss'],
   standalone: true,
-  imports: [IonImg, IonHeader, IonToolbar, IonTitle, IonContent, IonFab, IonFabButton, IonIcon, IonGrid, IonRow, IonCol, CommonModule]
+  imports: [
+    CommonModule, IonHeader, IonToolbar, IonTitle, IonContent, 
+    IonList, IonItem, IonLabel, IonThumbnail, IonButton, IonFooter, IonText
+  ]
 })
 export class Tab2Page {
-  // CHANGE: Update constructor to include `photoService`
-  constructor(public photoService: PhotoService) {
-    addIcons({camera});
+  public cartItems: any[] = [];
+  public total: number = 0;
+
+  constructor(private cartService: CartService) {}
+
+  // Usamos ionViewWillEnter para que el carrito se actualice 
+  // cada vez que el usuario entre a esta pestaña
+  ionViewWillEnter() {
+    this.cartItems = this.cartService.getCart();
+    this.total = this.cartService.getCartTotal();
   }
 
-  // CHANGE: Add `addNewToGallery()` method
-  addPhotoToGallery() {
-    this.photoService.addNewToGallery();
+  vaciar() {
+    this.cartItems = this.cartService.clearCart();
+    this.total = 0;
   }
 }
-/*export class Tab2Page implements OnInit {
-
-  // El ChangeDetectorRef es nuestro "despertador" para Angular
-  constructor(public photoService: PhotoService, private cdr: ChangeDetectorRef) {
-    addIcons({ camera });
-  }
-
-  async ngOnInit() {
-    // Cargamos las fotos al inicio
-    await this.photoService.loadSaved();
-  }
-
-  async addPhotoToGallery() {
-    // 1. Tomamos y guardamos la foto
-    await this.photoService.addNewToGallery();
-    
-    // 2. ¡MAGIA! Le gritamos a la pantalla que se actualice AHORA MISMO
-    this.cdr.detectChanges(); 
-  }
-}*/

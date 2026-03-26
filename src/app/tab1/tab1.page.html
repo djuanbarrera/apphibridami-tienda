@@ -1,50 +1,48 @@
-<ion-header [translucent]="true">
+<ion-header>
   <ion-toolbar color="primary">
-    <ion-title>
-      Autenticación JWT
-    </ion-title>
+    <ion-title>Tienda Online - {{ savedToken ? 'Catálogo' : 'Login' }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true" class="ion-padding">
-  
-  <ion-card *ngIf="!savedToken">
-    <ion-card-content>
-      <h2>Consumo API REST</h2>
-      <p>Ingresa para obtener el Token JWT.</p>
-      
-      <ion-item>
-        <ion-label position="floating">Usuario</ion-label>
-        <ion-input type="text" [(ngModel)]="user.username"></ion-input>
-      </ion-item>
-      
-      <ion-item>
-        <ion-label position="floating">Contraseña</ion-label>
-        <ion-input type="password" [(ngModel)]="user.password"></ion-input>
-      </ion-item>
+<ion-content class="ion-padding">
 
-      <ion-button expand="block" class="ion-margin-top" (click)="login()" [disabled]="isLoading">
-        {{ isLoading ? 'Cargando...' : 'Iniciar Sesión' }}
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
+  <div *ngIf="!savedToken">
+    <ion-card>
+      <ion-card-content>
+        <ion-item>
+          <ion-label position="stacked">Usuario</ion-label>
+          <ion-input [(ngModel)]="user.username" type="text"></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-label position="stacked">Contraseña</ion-label>
+          <ion-input [(ngModel)]="user.password" type="password"></ion-input>
+        </ion-item>
+        <ion-button expand="block" (click)="login()" [disabled]="isLoading">
+          {{ isLoading ? 'Entrando...' : 'Ingresar' }}
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </div>
 
-  <ion-card *ngIf="savedToken">
-    <ion-card-content class="ion-text-center">
-      <h2>¡Inicio de Sesión Exitoso!</h2>
-      <p>Criterio de realización cumplido:</p>
-      
-      <div style="background: #f4f5f8; padding: 10px; border-radius: 5px; word-break: break-all; margin: 15px 0;">
-        <ion-text color="success">
-          <strong>Token JWT Guardado Localmente:</strong><br>
-          {{ savedToken }}
-        </ion-text>
-      </div>
-
-      <ion-button expand="block" color="danger" (click)="logout()">
-        Cerrar Sesión (Borrar Token)
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
+  <div *ngIf="savedToken">
+    <ion-button color="danger" fill="outline" size="small" (click)="logout()">Cerrar Sesión</ion-button>
+    <ion-searchbar placeholder="Buscar productos..." (ionInput)="buscar($event)"></ion-searchbar>
+    <ion-grid>
+      <ion-row>
+        <ion-col size="6" *ngFor="let p of products">
+          <ion-card>
+            <img [src]="p.image" style="height: 100px; object-fit: contain;" />
+            <ion-card-header>
+              <ion-card-title style="font-size: 0.8rem;">{{ p.title }}</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p>${{ p.price }}</p>
+              <ion-button size="small" (click)="agregar(p)">Comprar</ion-button>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+  </div>
 
 </ion-content>
